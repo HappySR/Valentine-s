@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Valentine's Day, Sia 💕</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --blush:       #fce4ec;
+      --rose:        #f48fb1;
+      --deep-rose:   #e91e63;
+      --petal:       #ffd6e7;
+      --cream:       #fff8f9;
+      --gold:        #ffcc02;
+      --gold-hover:  #ffd84d;
+      --text-dark:   #4a1b2e;
+      --text-mid:    #8b3a56;
+      --white:       #ffffff;
+      --shadow:      rgba(233,30,99,0.18);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--blush);
+      color: var(--text-dark);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ═══ FLOATING HEARTS CANVAS ═══ */
+    #heart-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ═══ HERO ═══ */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem;
+      z-index: 1;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 50% 0%, rgba(244,143,177,0.35) 0%, transparent 70%),
+        radial-gradient(ellipse 60% 40% at 80% 80%, rgba(252,228,236,0.6) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 50% at 20% 70%, rgba(255,214,231,0.5) 0%, transparent 60%);
+      z-index: -1;
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--white);
+      border: 2px solid var(--rose);
+      color: var(--deep-rose);
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      padding: 0.4rem 1.2rem;
+      border-radius: 999px;
+      margin-bottom: 1.5rem;
+      opacity: 0;
+      animation: slideDown 0.7s 0.3s ease forwards;
+      box-shadow: 0 2px 12px var(--shadow);
+    }
+
+    .hero-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(3rem, 8vw, 6.5rem);
+      line-height: 1.05;
+      color: var(--deep-rose);
+      opacity: 0;
+      animation: fadeUp 0.9s 0.6s ease forwards;
+      text-shadow: 0 4px 24px rgba(233,30,99,0.2);
+    }
+    .hero-title em { font-style: italic; color: var(--text-mid); }
+
+    .hero-sub {
+      font-size: clamp(1.1rem, 2.5vw, 1.5rem);
+      color: var(--text-mid);
+      margin-top: 1rem;
+      opacity: 0;
+      animation: fadeUp 0.9s 1s ease forwards;
+      max-width: 560px;
+      line-height: 1.6;
+    }
+
+    .hero-heart {
+      font-size: clamp(4rem, 10vw, 8rem);
+      display: block;
+      margin: 1.5rem auto 0;
+      opacity: 0;
+      animation: heartPop 0.8s 1.4s cubic-bezier(0.36,0.07,0.19,0.97) forwards;
+      cursor: pointer;
+      filter: drop-shadow(0 4px 16px rgba(233,30,99,0.4));
+      transition: transform 0.15s;
+    }
+    .hero-heart:hover { transform: scale(1.15) rotate(-5deg); }
+
+    .scroll-hint {
+      position: absolute;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.85rem;
+      color: var(--rose);
+      opacity: 0;
+      animation: fadeIn 1s 2s ease forwards, bounce 2s 2.5s infinite;
+      letter-spacing: 0.08em;
+      white-space: nowrap;
+    }
+
+    /* ═══ GIF PLACEHOLDERS ═══ */
+    .gif-row {
+      display: flex;
+      gap: 1.5rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin: 2rem 0 0;
+      opacity: 0;
+      animation: fadeUp 0.9s 1.8s ease forwards;
+    }
+
+    .gif-slot {
+      width: 130px;
+      height: 130px;
+      border-radius: 20px;
+      border: 3px dashed var(--rose);
+      background: rgba(255,255,255,0.6);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      color: var(--text-mid);
+      text-align: center;
+      padding: 0.5rem;
+      gap: 0.3rem;
+      backdrop-filter: blur(4px);
+      box-shadow: 0 4px 20px rgba(244,143,177,0.25);
+      overflow: hidden;
+      position: relative;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .gif-slot:hover {
+      transform: translateY(-4px) rotate(-1deg);
+      box-shadow: 0 8px 28px rgba(233,30,99,0.2);
+    }
+    .gif-slot img { width:100%; height:100%; object-fit:cover; border-radius:16px; position:absolute; inset:0; }
+    .gif-slot .ph-icon { font-size: 2rem; }
+    .gif-slot .ph-text { font-weight: 700; }
+
+    /* ═══ DIVIDER ═══ */
+    .divider {
+      text-align: center;
+      font-size: 1.8rem;
+      padding: 0.5rem 0;
+      letter-spacing: 0.3em;
+      opacity: 0.55;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ═══ QUIZ ═══ */
+    .quiz-section {
+      position: relative;
+      z-index: 1;
+      padding: 4rem 1.5rem 5rem;
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      color: var(--deep-rose);
+      text-align: center;
+      margin-bottom: 0.5rem;
+    }
+    .section-subtitle {
+      text-align: center;
+      color: var(--text-mid);
+      font-size: 1.05rem;
+      margin-bottom: 2rem;
+    }
+
+    /* Progress dots */
+    .quiz-progress {
+      display: flex;
+      justify-content: center;
+      gap: 0.55rem;
+      margin-bottom: 2.5rem;
+    }
+    .progress-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(244,143,177,0.35);
+      border: 2px solid var(--rose);
+      transition: background 0.35s ease, transform 0.35s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    .progress-dot.active {
+      background: var(--deep-rose);
+      border-color: var(--deep-rose);
+      transform: scale(1.25);
+    }
+    .progress-dot.done {
+      background: var(--rose);
+      border-color: var(--rose);
+    }
+
+    /* Card stage — fixed-height container so page doesn't jump */
+    .quiz-stage {
+      position: relative;
+      /* min-height so the page doesn't collapse between transitions */
+      min-height: 340px;
+    }
+
+    .q-card {
+      background: var(--white);
+      border-radius: 28px;
+      padding: 2rem 2rem 1.6rem;
+      box-shadow: 0 6px 30px rgba(233,30,99,0.1), 0 1px 4px rgba(233,30,99,0.06);
+      border: 1.5px solid rgba(244,143,177,0.3);
+      /* hidden by default — JS will show/animate */
+      display: none;
+      opacity: 0;
+    }
+
+    /* Entering card */
+    .q-card.enter {
+      display: block;
+      animation: cardEnter 0.55s cubic-bezier(0.22,1,0.36,1) forwards;
+    }
+    /* Exiting card */
+    .q-card.exit {
+      display: block;
+      position: absolute;
+      inset: 0;
+      animation: cardExit 0.42s cubic-bezier(0.4,0,1,1) forwards;
+      pointer-events: none;
+    }
+
+    @keyframes cardEnter {
+      from { opacity: 0; transform: translateX(60px) scale(0.97); }
+      to   { opacity: 1; transform: translateX(0)    scale(1);    }
+    }
+    @keyframes cardExit {
+      from { opacity: 1; transform: translateX(0)    scale(1);    }
+      to   { opacity: 0; transform: translateX(-60px) scale(0.96); }
+    }
+
+    .q-number {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--rose);
+      margin-bottom: 0.5rem;
+    }
+    .q-text {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.05rem, 2.5vw, 1.35rem);
+      color: var(--text-dark);
+      line-height: 1.5;
+      margin-bottom: 1.4rem;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+    @media (max-width: 500px) { .options-grid { grid-template-columns: 1fr; } }
+
+    .option-btn {
+      background: var(--gold);
+      border: none;
+      border-radius: 14px;
+      padding: 0.9rem 1rem;
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.93rem;
+      font-weight: 700;
+      color: var(--text-dark);
+      cursor: pointer;
+      text-align: center;
+      transition: transform 0.18s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.18s ease, background 0.18s ease;
+      box-shadow: 0 3px 12px rgba(255,204,2,0.4);
+      line-height: 1.4;
+    }
+    .option-btn:hover:not(:disabled) {
+      background: var(--gold-hover);
+      transform: translateY(-3px) scale(1.03);
+      box-shadow: 0 6px 20px rgba(255,204,2,0.5);
+    }
+    .option-btn:active:not(:disabled) { transform: scale(0.97); }
+    .option-btn.selected {
+      background: var(--deep-rose);
+      color: var(--white);
+      box-shadow: 0 4px 16px rgba(233,30,99,0.4);
+    }
+    .option-btn:disabled { cursor: default; }
+
+    .reaction {
+      margin-top: 1rem;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--deep-rose);
+      min-height: 1.5rem;
+      text-align: center;
+      opacity: 0;
+      transform: scale(0.8);
+      transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    .reaction.show { opacity: 1; transform: scale(1); }
+
+    /* "Next →" button that appears after answering */
+    .next-btn {
+      display: block;
+      margin: 1.2rem auto 0;
+      background: var(--deep-rose);
+      color: var(--white);
+      border: none;
+      border-radius: 14px;
+      padding: 0.75rem 2rem;
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+      letter-spacing: 0.04em;
+      box-shadow: 0 4px 16px rgba(233,30,99,0.35);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.34,1.56,0.64,1),
+                  box-shadow 0.2s, background 0.2s;
+      pointer-events: none;
+    }
+    .next-btn.show {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+    .next-btn:hover { background: #c2185b; box-shadow: 0 6px 22px rgba(233,30,99,0.45); transform: translateY(-2px); }
+
+    /* Love card — styled differently when it slides in as card 6 */
+    .love-card-inner {
+      background: linear-gradient(135deg, #fff 0%, #fff0f4 100%) !important;
+      border-color: rgba(233,30,99,0.35) !important;
+      text-align: center;
+      padding: 2.5rem 2rem 2rem !important;
+    }
+
+    .love-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.8rem, 5vw, 3rem);
+      color: var(--deep-rose);
+      margin-bottom: 0.5rem;
+    }
+    .love-sub { color: var(--text-mid); font-size: 1rem; margin-bottom: 1.5rem; }
+
+    .love-gif-slot {
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      border: 4px solid var(--rose);
+      background: var(--petal);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1.5rem;
+      font-size: 0.75rem;
+      color: var(--text-mid);
+      text-align: center;
+      gap: 0.3rem;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(233,30,99,0.2);
+    }
+    .love-gif-slot img { width:100%; height:100%; object-fit:cover; }
+    .love-gif-slot .big-icon { font-size: 2.8rem; }
+
+    /* The tricky love buttons container */
+    .love-btns-wrap {
+      position: relative;
+      width: 100%;
+      height: 90px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1.5rem;
+      overflow: visible;
+    }
+
+    #yes-btn {
+      background: var(--deep-rose);
+      color: var(--white);
+      border: none;
+      border-radius: 16px;
+      padding: 1rem 2.5rem;
+      font-family: 'Nunito', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 24px rgba(233,30,99,0.4);
+      transition: transform 0.2s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.2s;
+      letter-spacing: 0.03em;
+      position: relative;
+      z-index: 2;
+    }
+    #yes-btn:hover:not(:disabled) {
+      transform: scale(1.08) translateY(-3px);
+      box-shadow: 0 10px 32px rgba(233,30,99,0.5);
+    }
+
+    #no-btn {
+      background: var(--gold);
+      color: var(--text-dark);
+      border: none;
+      border-radius: 16px;
+      padding: 1rem 2.5rem;
+      font-family: 'Nunito', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(255,204,2,0.4);
+      position: absolute;
+      white-space: nowrap;
+      z-index: 3;
+      transition: left 0.32s cubic-bezier(0.34,1.56,0.64,1),
+                  top  0.32s cubic-bezier(0.34,1.56,0.64,1),
+                  box-shadow 0.2s;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+    #no-btn:hover:not(:disabled) {
+      box-shadow: 0 6px 20px rgba(255,204,2,0.5);
+    }
+
+    .love-response {
+      margin-top: 1.5rem;
+      padding: 1.2rem;
+      border-radius: 18px;
+      background: rgba(244,143,177,0.18);
+      border: 1.5px solid var(--rose);
+      font-size: 1.05rem;
+      color: var(--deep-rose);
+      font-weight: 700;
+      display: none;
+      line-height: 1.6;
+    }
+    .love-response.show {
+      display: block;
+      animation: fadeUp 0.5s ease forwards;
+    }
+    .love-response.sad {
+      background: rgba(255,248,249,0.9);
+      border-color: #d4a5b2;
+      color: var(--text-mid);
+    }
+
+    /* ═══ FINALE ═══ */
+    .finale {
+      display: none;
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 4rem 1.5rem 6rem;
+    }
+    .finale.show { display: block; animation: fadeUp 0.7s ease forwards; }
+
+    .finale-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.5rem, 7vw, 5rem);
+      color: var(--deep-rose);
+      line-height: 1.1;
+      margin-bottom: 1rem;
+      animation: heartPop 0.8s ease forwards;
+    }
+    .finale-msg {
+      font-size: clamp(1.1rem, 2.5vw, 1.4rem);
+      color: var(--text-mid);
+      max-width: 520px;
+      margin: 0 auto 2.5rem;
+      line-height: 1.8;
+    }
+    .confetti-hearts {
+      font-size: 2.5rem;
+      letter-spacing: 0.3em;
+      animation: pulse 1.5s infinite;
+    }
+
+    .finale-gif-row {
+      display: flex;
+      justify-content: center;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+      margin-top: 2.5rem;
+    }
+    .finale-gif-slot {
+      width: 140px;
+      height: 140px;
+      border-radius: 24px;
+      border: 3px solid var(--rose);
+      background: var(--petal);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      color: var(--text-mid);
+      text-align: center;
+      gap: 0.3rem;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(233,30,99,0.15);
+    }
+    .finale-gif-slot:nth-child(1) { animation: float 3s 0s ease-in-out infinite; }
+    .finale-gif-slot:nth-child(2) { animation: float 3s 0.5s ease-in-out infinite; }
+    .finale-gif-slot:nth-child(3) { animation: float 3s 1s ease-in-out infinite; }
+    .finale-gif-slot img { width:100%; height:100%; object-fit:cover; }
+    .finale-gif-slot .big-icon { font-size: 2.5rem; }
+
+    /* ═══ KEYFRAMES ═══ */
+    @keyframes fadeUp {
+      from { opacity:0; transform:translateY(24px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+    @keyframes slideDown {
+      from { opacity:0; transform:translateY(-16px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+    @keyframes heartPop {
+      0%   { opacity:0; transform:scale(0.3) rotate(-10deg); }
+      60%  { opacity:1; transform:scale(1.2) rotate(5deg); }
+      80%  { transform:scale(0.9) rotate(-2deg); }
+      100% { opacity:1; transform:scale(1) rotate(0deg); }
+    }
+    @keyframes fadeIn {
+      from { opacity:0; } to { opacity:1; }
+    }
+    @keyframes bounce {
+      0%,100% { transform:translateX(-50%) translateY(0); }
+      50%      { transform:translateX(-50%) translateY(-8px); }
+    }
+    @keyframes pulse {
+      0%,100% { transform:scale(1); }
+      50%      { transform:scale(1.08); }
+    }
+    @keyframes float {
+      0%,100% { transform:translateY(0) rotate(-1deg); }
+      50%      { transform:translateY(-10px) rotate(1deg); }
+    }
+    @keyframes wiggle {
+      0%   { transform:rotate(0deg); }
+      25%  { transform:rotate(-8deg) scale(1.05); }
+      50%  { transform:rotate(8deg) scale(1.05); }
+      75%  { transform:rotate(-4deg); }
+      100% { transform:rotate(0deg); }
+    }
+    @keyframes nopeJump {
+      0%   { transform:scale(1); }
+      30%  { transform:scale(0.85) rotate(5deg); }
+      60%  { transform:scale(1.1) rotate(-5deg); }
+      100% { transform:scale(1) rotate(0deg); }
+    }
+    @keyframes optionReveal {
+      0%   { transform:scale(0.7); opacity:0; }
+      70%  { transform:scale(1.1); opacity:1; }
+      100% { transform:scale(1); opacity:1; }
+    }
+    .just-selected { animation: optionReveal 0.4s cubic-bezier(0.34,1.56,0.64,1) forwards; }
+  </style>
+</head>
+<body>
+
+<canvas id="heart-canvas"></canvas>
+
+<!-- ═══════════════ HERO ═══════════════ -->
+<section class="hero">
+  <span class="badge">💌 A message just for you</span>
+  <h1 class="hero-title">Happy Valentine's Day,<br><em>Sia</em> ✨</h1>
+  <p class="hero-sub">Because every day with you feels like the most beautiful kind of magic 🌸</p>
+  <div class="gif-row">
+    <div class="gif-slot">
+      <img src="/gifs/left-valentine.gif" alt="Valentine GIF 🐱" />
+      <!-- <span class="ph-icon"></span>
+      <span class="ph-text">Kitty gif 1 goes here</span> -->
+    </div>
+    <div class="gif-slot">
+      <img src="/gifs/center-valentine.gif" alt="Valentine GIF 🐾" />
+      <!-- <span class="ph-icon"></span>
+      <span class="ph-text">Kitty gif 2 goes here</span> -->
+    </div>
+    <div class="gif-slot">
+      <img src="/gifs/right-valentine.gif" alt="Valentine GIF 💕" />
+      <!-- <span class="ph-icon"></span>
+      <span class="ph-text">Kitty gif 3 goes here</span> -->
+    </div>
+  </div>
+
+  <span class="hero-heart" id="hero-heart" title="Click me!">💖</span>
+  <div class="scroll-hint">scroll down for a tiny quiz ↓</div>
+</section>
+
+<div class="divider">🌸 · 💕 · 🌸</div>
+
+<!-- ═══════════════ QUIZ ═══════════════ -->
+<section class="quiz-section">
+  <h2 class="section-title" id="quiz-title">A Tiny Quiz for Sia 🌷</h2>
+  <p class="section-subtitle" id="quiz-subtitle">No wrong answers… well, almost 😏</p>
+
+  <!-- Progress dots -->
+  <div class="quiz-progress" id="quiz-progress">
+    <div class="progress-dot active" data-dot="0"></div>
+    <div class="progress-dot" data-dot="1"></div>
+    <div class="progress-dot" data-dot="2"></div>
+    <div class="progress-dot" data-dot="3"></div>
+    <div class="progress-dot" data-dot="4"></div>
+  </div>
+
+  <!-- One-at-a-time card stage -->
+  <div class="quiz-stage" id="quiz-stage">
+
+    <!-- Question 1 -->
+    <div class="q-card" id="q1">
+      <div class="q-number">Question 01 of 05</div>
+      <p class="q-text">If I were a pizza topping, I'd definitely be… 🍕</p>
+      <div class="options-grid">
+        <button class="option-btn" data-r="🧀 Solid choice! Rich, warm and slightly dramatic. Just like me~">Extra cheese — because you're cheesy like that</button>
+        <button class="option-btn" data-r="🌶️ Ooh spicy!! I like where this is going 👀">Chilli flakes — unpredictably hot 🔥</button>
+        <button class="option-btn" data-r="✨ Aww, sprinkled all over your life! I love that~">Edible glitter — fancy &amp; literally everywhere</button>
+        <button class="option-btn" data-r="😂 Controversial but secretly adored. That's very me honestly~">Pineapple — controversial but secretly loved</button>
+      </div>
+      <div class="reaction"></div>
+      <button class="next-btn" data-next="1">Next →</button>
+    </div>
+
+    <!-- Question 2 -->
+    <div class="q-card" id="q2">
+      <div class="q-number">Question 02 of 05</div>
+      <p class="q-text">My love language is definitely… 💌</p>
+      <div class="options-grid">
+        <button class="option-btn" data-r="📝 I literally write you whole essays in my head. Very cinematic~">Writing long love letters (yes, still in 2026)</button>
+        <button class="option-btn" data-r="🍽️ I will cook you pasta. Imperfectly. With full heart energy.">Cooking badly but with absolute heart energy</button>
+        <button class="option-btn" data-r="😆 I will send you the most unhinged meme at 3am and call it romance.">Sending memes at 3am and calling it affection</button>
+        <button class="option-btn" data-r="🎉 Every day is a celebration when you're around! Let's go!!">Throwing tiny surprise celebrations randomly</button>
+      </div>
+      <div class="reaction"></div>
+      <button class="next-btn" data-next="2">Next →</button>
+    </div>
+
+    <!-- Question 3 -->
+    <div class="q-card" id="q3">
+      <div class="q-number">Question 03 of 05</div>
+      <p class="q-text">In a rom-com, I'd be the character who… 🎬</p>
+      <div class="options-grid">
+        <button class="option-btn" data-r="🌧️ The airport scene! Soaking wet but deeply committed. Oscar-worthy.">Runs through the rain dramatically to find you</button>
+        <button class="option-btn" data-r="😂 I tripped. Twice. But you caught me which COUNTS as romance.">Trips in public and somehow makes it charming</button>
+        <button class="option-btn" data-r="🗣️ I drafted this Valentine's page 14 times. I am absolutely that guy.">Rehearses the perfect speech for three weeks</button>
+        <button class="option-btn" data-r="🐶 I trained an imaginary dog to deliver you a rose. In my head.">Teaches the dog to carry the love note</button>
+      </div>
+      <div class="reaction"></div>
+      <button class="next-btn" data-next="3">Next →</button>
+    </div>
+
+    <!-- Question 4 -->
+    <div class="q-card" id="q4">
+      <div class="q-number">Question 04 of 05</div>
+      <p class="q-text">The real reason you like me is probably… 👀</p>
+      <div class="options-grid">
+        <button class="option-btn" data-r="🌟 My vibes are IMMACULATE. I radiate warmth like a heated blanket~">My completely unmatched aura and vibe</button>
+        <button class="option-btn" data-r="💫 I am 70% jokes. The other 30% is also jokes. You love it~">My ability to make literally everything a joke</button>
+        <button class="option-btn" data-r="😂 I built you a whole Valentine's quiz site. That's dedication! 😩">My questionable but adorable grand gestures</button>
+        <button class="option-btn" data-r="🤷 Honestly? Same. I'm a mystery even to myself sometimes.">You have absolutely no idea. It just happened 🤷</button>
+      </div>
+      <div class="reaction"></div>
+      <button class="next-btn" data-next="4">Next →</button>
+    </div>
+
+    <!-- Question 5 -->
+    <div class="q-card" id="q5">
+      <div class="q-number">Question 05 of 05</div>
+      <p class="q-text">Our ideal Valentine's Day would look like… 🌹</p>
+      <div class="options-grid">
+        <button class="option-btn" data-r="🎉 Fancy dinner!! I'll wear a tie and everything. Very dignified~">Fancy restaurant, candles, the whole movie scene</button>
+        <button class="option-btn" data-r="🛋️ Couch + blankets + snacks = absolute perfection. I'm already in.">Blankets, snacks, and a very questionable movie</button>
+        <button class="option-btn" data-r="🌙 Stargazing while I dramatically misidentify every constellation~">Stargazing and pretending we know constellations</button>
+        <button class="option-btn" data-r="🎮 I WILL let you win. About 20% of the time. Okay, maybe 15%.">Gaming marathon where I definitely let you win</button>
+      </div>
+      <div class="reaction"></div>
+      <button class="next-btn" data-next="love">All done! 💕</button>
+    </div>
+
+    <!-- THE REAL QUESTION — slides in after Q5 -->
+    <div class="q-card love-card-inner" id="love-card">
+      <h2 class="love-title">The Real Question 💘</h2>
+      <p class="love-sub">Okay okay, jokes aside… I need to know 🥺</p>
+
+      <div class="love-gif-slot">
+        <img src="/gifs/be-my-valentine.gif" alt="Will you be my Valentine?" />
+      </div>
+
+      <p style="font-family:'Playfair Display',serif; font-size:clamp(1.4rem,3.5vw,2rem); color:var(--text-dark); margin-bottom:0.5rem;">
+        Do you love me, Sia? 🥺
+      </p>
+      <p style="color:var(--text-mid); font-size:0.92rem; margin-bottom:1rem;">
+        (The "No" button has commitment issues and trust problems 🙈)
+      </p>
+
+      <div class="love-btns-wrap" id="love-btns-wrap">
+        <button id="yes-btn">Yes, obviously! 💕</button>
+        <button id="no-btn">No 🙁</button>
+      </div>
+
+      <div class="love-response" id="love-response"></div>
+    </div>
+
+  </div><!-- /quiz-stage -->
+</section>
+
+<!-- ═══════════════ FINALE ═══════════════ -->
+<section class="finale" id="finale">
+  <h2 class="finale-title">She said YES!! 🎉💖</h2>
+  <p class="finale-msg">
+    I knew it all along 😌💕<br/>
+    Thank you for caring for me the way you do — it means more than words ever could.<br/>
+    Finding you feels like the luckiest thing that's ever happened to me, and I'm so, so glad I did. 🌸<br/>
+    Happy Valentine's Day, Sia — the most wonderful person in my world. 💖
+  </p>
+  <div class="confetti-hearts">💕 💖 🌸 💕 💖 🌸</div>
+
+  <div class="finale-gif-row">
+    <div class="finale-gif-slot">
+      <img src="/gifs/left-celebration.gif" alt="Celebration 1 GIF" />
+    </div>
+    <div class="finale-gif-slot">
+      <img src="/gifs/center-celebration.gif" alt="Celebration 2 GIF" />
+    </div>
+    <div class="finale-gif-slot">
+      <img src="/gifs/right-celebration.gif" alt="Celebration 3 GIF" />
+    </div>
+  </div>
+</section>
+
+<script>
+(function () {
+  /* ─── Floating hearts canvas ─── */
+  const canvas = /** @type {HTMLCanvasElement} */ (document.getElementById('heart-canvas'));
+  const ctx = /** @type {CanvasRenderingContext2D} */ (canvas.getContext('2d'));
+  const COLORS = ['#f48fb1','#e91e63','#fce4ec','#f06292','#ff80ab','#ffd6e7'];
+  let hearts = [];
+
+  function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+  resize();
+  window.addEventListener('resize', resize);
+
+  function mkHeart() {
+    return {
+      x: Math.random() * canvas.width,
+      y: canvas.height + 30,
+      size: 8 + Math.random() * 18,
+      speed: 0.5 + Math.random() * 1.2,
+      drift: (Math.random() - 0.5) * 0.5,
+      rot: Math.random() * Math.PI * 2,
+      rotS: (Math.random() - 0.5) * 0.04,
+      alpha: 0.12 + Math.random() * 0.3,
+      color: COLORS[Math.floor(Math.random() * COLORS.length)]
+    };
+  }
+
+  function drawHeart(x, y, size, color, alpha, rot) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rot);
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    const s = size * 0.5;
+    ctx.moveTo(0, s * 0.6);
+    ctx.bezierCurveTo(s * 1.2, -s * 0.4, s * 2.2, s * 0.6, 0, s * 2);
+    ctx.bezierCurveTo(-s * 2.2, s * 0.6, -s * 1.2, -s * 0.4, 0, s * 0.6);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function spawnBurst(cx, cy, count) {
+    for (let i = 0; i < count; i++) {
+      const h = mkHeart();
+      h.x = cx + (Math.random() - 0.5) * 180;
+      h.y = cy;
+      h.speed = 1.5 + Math.random() * 3;
+      h.alpha = 0.55 + Math.random() * 0.4;
+      h.size = 10 + Math.random() * 16;
+      hearts.push(h);
+    }
+  }
+
+  (function loop() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (Math.random() < 0.04) hearts.push(mkHeart());
+    hearts = hearts.filter(h => h.y > -40);
+    hearts.forEach(h => {
+      drawHeart(h.x, h.y, h.size, h.color, h.alpha, h.rot);
+      h.y -= h.speed; h.x += h.drift; h.rot += h.rotS;
+    });
+    requestAnimationFrame(loop);
+  })();
+
+  /* ─── Hero heart click ─── */
+  const heroHeart = document.getElementById('hero-heart');
+  heroHeart.addEventListener('click', function () {
+    this.style.animation = 'none';
+    void this.offsetHeight;
+    this.style.animation = 'wiggle 0.6s ease forwards';
+    const r = this.getBoundingClientRect();
+    spawnBurst(r.left + r.width / 2, r.top, 14);
+  });
+
+  /* ─── ONE-AT-A-TIME QUIZ ─── */
+  const cards    = Array.from(document.querySelectorAll('.q-card'));
+  const dots     = Array.from(document.querySelectorAll('.progress-dot'));
+  const stage    = document.getElementById('quiz-stage');
+  let current    = 0;
+
+  function showCard(index) {
+    const card = cards[index];
+    card.style.display = 'block';
+    card.style.opacity = '0';
+    void card.offsetHeight;
+    card.classList.remove('exit');
+    card.classList.add('enter');
+    card.addEventListener('animationend', () => {
+      card.classList.remove('enter');
+      card.style.opacity = '1';
+    }, { once: true });
+
+    // Update dots (only for quiz cards 0–4; love card = index 5 → all done)
+    dots.forEach((d, i) => {
+      d.classList.toggle('active', i === index);
+      d.classList.toggle('done',   i < index);
+    });
+    // If love card, mark all dots done and hide them
+    if (index === 5) {
+      dots.forEach(d => { d.classList.remove('active'); d.classList.add('done'); });
+    }
+
+    requestAnimationFrame(() => {
+      stage.style.minHeight = card.offsetHeight + 'px';
+    });
+  }
+
+  function dismissCard(index, cb) {
+    const card = cards[index];
+    card.classList.remove('enter');
+    card.style.opacity = '1';
+    card.classList.add('exit');
+    card.addEventListener('animationend', () => {
+      card.classList.remove('exit');
+      card.style.display = 'none';
+      if (cb) cb();
+    }, { once: true });
+  }
+
+  // Boot: show card 0
+  showCard(0);
+
+  // Wire up quiz cards (indices 0–4)
+  cards.slice(0, 5).forEach((card, cardIndex) => {
+    const btns     = card.querySelectorAll('.option-btn');
+    const reaction = card.querySelector('.reaction');
+    const nextBtn  = card.querySelector('.next-btn');
+
+    btns.forEach(btn => {
+      btn.addEventListener('click', function () {
+        if (card.dataset.answered) return;
+        card.dataset.answered = 'true';
+
+        btns.forEach(b => { b.disabled = true; b.style.opacity = '0.55'; });
+        this.disabled = false;
+        this.style.opacity = '1';
+        this.classList.add('selected');
+
+        reaction.textContent = this.dataset.r;
+        reaction.classList.add('show');
+
+        const r = this.getBoundingClientRect();
+        spawnBurst(r.left + r.width / 2, r.top, 6);
+
+        nextBtn.classList.add('show');
+        requestAnimationFrame(() => {
+          stage.style.minHeight = card.offsetHeight + 'px';
+        });
+      });
+    });
+
+    nextBtn.addEventListener('click', () => {
+      const nextTarget = nextBtn.dataset.next;
+      if (nextTarget === 'love') {
+        // Last quiz question done → slide to love card (index 5)
+        dismissCard(cardIndex, () => {
+          current = 5;
+          showCard(5);
+          const hideEls = ['quiz-title','quiz-subtitle','quiz-progress'];
+          hideEls.forEach(id => {
+            const el = document.getElementById(id);
+            el.style.transition = 'opacity 0.4s ease, max-height 0.5s ease, margin 0.5s ease, padding 0.5s ease';
+            el.style.opacity = '0';
+            el.style.overflow = 'hidden';
+            el.style.maxHeight = '0';
+            el.style.marginTop = '0';
+            el.style.marginBottom = '0';
+            el.style.paddingTop = '0';
+            el.style.paddingBottom = '0';
+          });
+        });
+      } else {
+        const nextIndex = parseInt(nextTarget, 10);
+        dismissCard(cardIndex, () => {
+          current = nextIndex;
+          showCard(nextIndex);
+        });
+      }
+    });
+  });
+
+  /* ─── Love card (index 5) — Yes / No logic ─── */
+  const yesBtn   = document.getElementById('yes-btn');
+  const noBtn    = document.getElementById('no-btn');
+  const wrap     = document.getElementById('love-btns-wrap');
+  const loveResp = document.getElementById('love-response');
+  const finale   = document.getElementById('finale');
+
+  let noMoveCount = 0;
+  const MAX_MOVES = 7;
+  let noBtnMoved  = false;
+
+  const sadLines = [
+    "Wait… are you SURE? 🥺 The kitten is tearing up rn…",
+    "Huh! ok if you choose No but are you sure? 😔 Because I'll write very sad poetry about this.",
+    "Fine. I'll just exist here sadly. With candles. And a tiny violin. 💔",
+    "Okay at this point you're just being mean to a button 😭",
+  ];
+
+  function moveNoBtn() {
+    if (noMoveCount >= MAX_MOVES) return;
+    if (!noBtnMoved) {
+      const wRect = wrap.getBoundingClientRect();
+      const nRect = noBtn.getBoundingClientRect();
+      noBtn.style.right     = 'unset';
+      noBtn.style.transform = 'none';
+      noBtn.style.left      = (nRect.left - wRect.left) + 'px';
+      noBtn.style.top       = (nRect.top  - wRect.top)  + 'px';
+      noBtnMoved = true;
+      void noBtn.offsetHeight;
+    }
+    const maxLeft = Math.max(0, wrap.offsetWidth  - noBtn.offsetWidth  - 10);
+    const maxTop  = Math.max(0, wrap.offsetHeight - noBtn.offsetHeight - 4);
+    noBtn.style.left = (10 + Math.random() * maxLeft) + 'px';
+    noBtn.style.top  = (4  + Math.random() * maxTop)  + 'px';
+    noBtn.style.animation = 'nopeJump 0.4s ease';
+    setTimeout(() => { noBtn.style.animation = ''; }, 420);
+    noMoveCount++;
+  }
+
+  noBtn.addEventListener('mouseenter', () => { if (noMoveCount < MAX_MOVES) moveNoBtn(); });
+  noBtn.addEventListener('touchstart', (e) => {
+    if (noMoveCount < MAX_MOVES) { e.preventDefault(); moveNoBtn(); }
+  }, { passive: false });
+
+  noBtn.addEventListener('click', () => {
+    if (noMoveCount < MAX_MOVES) { moveNoBtn(); return; }
+    const msg = sadLines[Math.min(Math.floor(noMoveCount / 2), sadLines.length - 1)];
+    loveResp.textContent = msg;
+    loveResp.className = 'love-response sad show';
+    noBtn.disabled = true;
+    yesBtn.disabled = true;
+    setTimeout(() => {
+      loveResp.textContent = "Okay but seriously 🥺… reconsider? I'll wait. 👉👈";
+      noBtn.disabled = false;
+      yesBtn.disabled = false;
+      noMoveCount = 0;
+      noBtnMoved = false;
+      noBtn.style.left = '';
+      noBtn.style.top  = '';
+      noBtn.style.right = '10px';
+      noBtn.style.transform = 'translateY(-50%)';
+    }, 3200);
+  });
+
+  yesBtn.addEventListener('click', () => {
+    yesBtn.disabled = true;
+    noBtn.disabled  = true;
+    loveResp.className = 'love-response show';
+    loveResp.textContent = '💖 YAY! I knew it!! You make me the happiest person ever, Sia 🌸✨';
+    const r = yesBtn.getBoundingClientRect();
+    spawnBurst(r.left + r.width / 2, r.top, 40);
+    setTimeout(() => {
+      finale.classList.add('show');
+      finale.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      spawnBurst(canvas.width / 2, canvas.height / 2, 50);
+    }, 1000);
+  });
+})();
+</script>
+</body>
+</html>
